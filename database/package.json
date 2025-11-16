@@ -1,0 +1,17 @@
+{
+  "name": "@occ-cms/database",
+  "version": "1.0.0",
+  "description": "Database utilities for OCC-CMS platform",
+  "scripts": {
+    "setup": "psql $DATABASE_URL -f schema.sql",
+    "seed": "npm run seed:base && npm run seed:crew && npm run seed:flights",
+    "seed:base": "psql $DATABASE_URL -f seeds/01_seed_base_data.sql",
+    "seed:crew": "psql $DATABASE_URL -f seeds/02_seed_crew.sql",
+    "seed:flights": "psql $DATABASE_URL -f seeds/03_seed_flights_and_rules.sql",
+    "seed:production": "psql $DATABASE_URL -f seeds/production_seed.sql",
+    "reset": "npm run drop && npm run setup && npm run seed",
+    "drop": "psql $DATABASE_URL -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'"
+  },
+  "keywords": ["database", "postgresql", "aviation"],
+  "license": "MIT"
+}

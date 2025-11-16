@@ -1,0 +1,852 @@
+openapi: 3.0.3
+info:
+  title: OCC-CMS Platform API
+  description: |
+    Enterprise Operations Control Center & Crew Management System API
+
+    **Features:**
+    - Real-time flight operations control
+    - Crew rostering with legality validation
+    - Disruption & recovery management
+    - Multi-channel notifications
+    - External system integrations
+
+    **Authentication:** Bearer Token (JWT)
+
+    **Base URL:** `https://api.occ-cms.example.com/api/v1`
+
+  version: 1.0.0
+  contact:
+    name: OCC Platform Team
+    email: occ-support@example.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://api.occ-cms.example.com/api/v1
+    description: Production server
+  - url: https://staging-api.occ-cms.example.com/api/v1
+    description: Staging server
+  - url: http://localhost:3001/api/v1
+    description: Local development
+
+tags:
+  - name: Auth
+    description: Authentication and authorization
+  - name: Flights
+    description: Flight operations and monitoring
+  - name: Crew
+    description: Crew member management
+  - name: Pairings
+    description: Pairing generation and optimization
+  - name: Roster
+    description: Roster assignments and crew swaps
+  - name: Legality
+    description: Legal rule validation
+  - name: Disruptions
+    description: Incident and recovery management
+  - name: Notifications
+    description: Multi-channel notifications
+  - name: Analytics
+    description: KPIs and reporting
+
+paths:
+  # ==================== AUTH ====================
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: User login
+      description: Authenticate user and receive JWT tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: john.controller@airline.com
+                password:
+                  type: string
+                  format: password
+                  example: SecurePassword123
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token:
+                    type: string
+                  refresh_token:
+                    type: string
+                  expires_in:
+                    type: number
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Get current user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  # ==================== FLIGHTS ====================
+  /flights:
+    get:
+      tags: [Flights]
+      summary: List flights
+      description: Retrieve flights with filtering options
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+          description: Origin airport IATA code
+          example: LAX
+        - name: to
+          in: query
+          schema:
+            type: string
+          description: Destination airport IATA code
+          example: SFO
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/FlightStatus'
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+          example: '2025-11-16'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+            minimum: 1
+            maximum: 1000
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+      responses:
+        '200':
+          description: List of flights
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      flights:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Flight'
+                      total:
+                        type: integer
+                      limit:
+                        type: integer
+                      offset:
+                        type: integer
+
+  /flights/{id}:
+    get:
+      tags: [Flights]
+      summary: Get flight by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Flight details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Flight'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /flights/{id}/action:
+    post:
+      tags: [Flights]
+      summary: Apply action to flight
+      description: Execute operational action (DELAY, CANCEL, REASSIGN, REROUTE)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FlightAction'
+      responses:
+        '200':
+          description: Action applied successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      success:
+                        type: boolean
+                      flight:
+                        $ref: '#/components/schemas/Flight'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # ==================== CREW ====================
+  /crew:
+    get:
+      tags: [Crew]
+      summary: List crew members
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: base
+          in: query
+          schema:
+            type: string
+          example: LAX
+        - name: rank
+          in: query
+          schema:
+            $ref: '#/components/schemas/CrewRank'
+        - name: qualification
+          in: query
+          schema:
+            type: string
+          example: A320
+      responses:
+        '200':
+          description: List of crew members
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Crew'
+
+    post:
+      tags: [Crew]
+      summary: Create crew member
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCrewDto'
+      responses:
+        '201':
+          description: Crew member created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Crew'
+
+  # ==================== PAIRINGS ====================
+  /pairings/generate:
+    post:
+      tags: [Pairings]
+      summary: Generate pairings
+      description: Run pairing generation algorithm with constraints
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [start_date, end_date, base, rank]
+              properties:
+                start_date:
+                  type: string
+                  format: date
+                end_date:
+                  type: string
+                  format: date
+                base:
+                  type: string
+                  example: LAX
+                rank:
+                  $ref: '#/components/schemas/CrewRank'
+                constraints:
+                  type: object
+                  properties:
+                    max_duty_hours:
+                      type: number
+                      example: 14
+                    min_rest_hours:
+                      type: number
+                      example: 12
+      responses:
+        '200':
+          description: Generated pairings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Pairing'
+
+  # ==================== ROSTER ====================
+  /roster/assign:
+    post:
+      tags: [Roster]
+      summary: Assign pairing to crew
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pairing_id, crew_id]
+              properties:
+                pairing_id:
+                  type: string
+                  format: uuid
+                crew_id:
+                  type: string
+                  format: uuid
+                check_legality:
+                  type: boolean
+                  default: true
+      responses:
+        '200':
+          description: Assignment successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RosterAssignment'
+
+  /roster/swap:
+    post:
+      tags: [Roster]
+      summary: Request crew swap
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [from_crew_id, to_crew_id, pairing_id]
+              properties:
+                from_crew_id:
+                  type: string
+                  format: uuid
+                to_crew_id:
+                  type: string
+                  format: uuid
+                pairing_id:
+                  type: string
+                  format: uuid
+                reason:
+                  type: string
+                requires_approval:
+                  type: boolean
+                  default: true
+      responses:
+        '200':
+          description: Swap request created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CrewSwap'
+
+  # ==================== LEGALITY ====================
+  /legal/check:
+    post:
+      tags: [Legality]
+      summary: Check pairing legality
+      description: Validate pairing against all applicable rules
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pairing_id]
+              properties:
+                pairing_id:
+                  type: string
+                  format: uuid
+      responses:
+        '200':
+          description: Legality check result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      legal:
+                        type: boolean
+                      violations:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            rule:
+                              type: string
+                            rule_code:
+                              type: string
+                            message:
+                              type: string
+                            actual:
+                              type: number
+                            limit:
+                              type: number
+
+  # ==================== DISRUPTIONS ====================
+  /incidents:
+    post:
+      tags: [Disruptions]
+      summary: Create incident
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIncidentDto'
+      responses:
+        '201':
+          description: Incident created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Incident'
+
+  /recovery/plan:
+    post:
+      tags: [Disruptions]
+      summary: Generate recovery plan
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [incident_id]
+              properties:
+                incident_id:
+                  type: string
+                  format: uuid
+      responses:
+        '200':
+          description: Recovery plans generated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RecoveryPlan'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/UserRole'
+        first_name:
+          type: string
+        last_name:
+          type: string
+
+    Flight:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        flight_no:
+          type: string
+          example: RC1001
+        carrier_code:
+          type: string
+          example: RC
+        status:
+          $ref: '#/components/schemas/FlightStatus'
+        origin:
+          $ref: '#/components/schemas/Airport'
+        destination:
+          $ref: '#/components/schemas/Airport'
+        scheduled_departure_utc:
+          type: string
+          format: date-time
+        scheduled_arrival_utc:
+          type: string
+          format: date-time
+        delay_minutes:
+          type: integer
+        aircraft:
+          $ref: '#/components/schemas/Aircraft'
+
+    FlightStatus:
+      type: string
+      enum:
+        - SCHEDULED
+        - BOARDING
+        - DEPARTED
+        - AIRBORNE
+        - LANDED
+        - ARRIVED
+        - DELAYED
+        - CANCELLED
+        - DIVERTED
+
+    FlightAction:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [DELAY, CANCEL, REASSIGN_AIRCRAFT, REROUTE]
+        delay_minutes:
+          type: integer
+        delay_reason:
+          type: string
+        new_aircraft_id:
+          type: integer
+        reason:
+          type: string
+        notes:
+          type: string
+
+    Airport:
+      type: object
+      properties:
+        iata_code:
+          type: string
+          example: LAX
+        icao_code:
+          type: string
+          example: KLAX
+        name:
+          type: string
+        timezone:
+          type: string
+
+    Aircraft:
+      type: object
+      properties:
+        registration:
+          type: string
+          example: N320LA
+        aircraft_type:
+          type: string
+          example: A320
+
+    Crew:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        employee_id:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        rank:
+          $ref: '#/components/schemas/CrewRank'
+        base_airport_id:
+          type: integer
+        qualifications:
+          type: object
+
+    CrewRank:
+      type: string
+      enum:
+        - CAPTAIN
+        - FIRST_OFFICER
+        - PURSER
+        - FLIGHT_ATTENDANT
+
+    Pairing:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        pairing_ref:
+          type: string
+          example: LAX-301-A
+        rank:
+          $ref: '#/components/schemas/CrewRank'
+        duty_start_utc:
+          type: string
+          format: date-time
+        duty_end_utc:
+          type: string
+          format: date-time
+        legality_status:
+          type: string
+          enum: [LEGAL, ILLEGAL, WARNING, NEEDS_APPROVAL]
+        fdp_hours:
+          type: number
+        flight_hours:
+          type: number
+        cost_estimate:
+          type: number
+
+    RosterAssignment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        pairing_id:
+          type: string
+          format: uuid
+        crew_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING, ACCEPTED, DECLINED, FORCED]
+        assigned_at:
+          type: string
+          format: date-time
+
+    CrewSwap:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        from_crew_id:
+          type: string
+          format: uuid
+        to_crew_id:
+          type: string
+          format: uuid
+        pairing_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING, APPROVED, REJECTED, EXECUTED]
+
+    Incident:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        incident_ref:
+          type: string
+        type:
+          type: string
+        severity:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, CRITICAL]
+        title:
+          type: string
+        status:
+          type: string
+          enum: [OPEN, IN_PROGRESS, RESOLVED, CLOSED]
+
+    RecoveryPlan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        incident_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        actions:
+          type: array
+          items:
+            type: object
+        impact_analysis:
+          type: object
+
+    CreateCrewDto:
+      type: object
+      required: [employee_id, first_name, last_name, rank, base_airport_id]
+      properties:
+        employee_id:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        rank:
+          $ref: '#/components/schemas/CrewRank'
+        base_airport_id:
+          type: integer
+
+    CreateIncidentDto:
+      type: object
+      required: [type, severity, title]
+      properties:
+        flight_id:
+          type: string
+          format: uuid
+        type:
+          type: string
+        severity:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, CRITICAL]
+        title:
+          type: string
+        description:
+          type: string
+
+    UserRole:
+      type: string
+      enum:
+        - OCC_CONTROLLER
+        - CREW_SCHEDULER
+        - CREW_MEMBER
+        - SAFETY_OFFICER
+        - MANAGER
+        - AUDITOR
+        - ADMIN
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+                example: Invalid credentials
+
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
