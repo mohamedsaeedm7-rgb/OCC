@@ -18,10 +18,10 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { FlightsService } from './flights.service';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../auth/decorators/roles.decorator';
-import { UserRole } from '../auth/enums/user-role.enum';
+// import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+// import { RolesGuard } from '../auth/guards/roles.guard';
+// import { Roles } from '../auth/decorators/roles.decorator';
+// import { UserRole } from '../auth/enums/user-role.enum';
 import {
   GetFlightsDto,
   FlightActionDto,
@@ -29,9 +29,9 @@ import {
 } from './dto';
 
 @ApiTags('flights')
-@ApiBearerAuth()
+// @ApiBearerAuth()
 @Controller({ path: 'flights', version: '1' })
-@UseGuards(JwtAuthGuard, RolesGuard)
+// @UseGuards(JwtAuthGuard, RolesGuard)
 export class FlightsController {
   constructor(private readonly flightsService: FlightsService) {}
 
@@ -99,7 +99,7 @@ export class FlightsController {
   }
 
   @Post(':id/action')
-  @Roles(UserRole.OCC_CONTROLLER, UserRole.MANAGER)
+  // @Roles(UserRole.OCC_CONTROLLER, UserRole.MANAGER)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Apply action to flight',
@@ -126,7 +126,7 @@ export class FlightsController {
   }
 
   @Put(':id/status')
-  @Roles(UserRole.OCC_CONTROLLER)
+  // @Roles(UserRole.OCC_CONTROLLER)
   @ApiOperation({
     summary: 'Update flight status',
     description: 'Manually update flight status (typically automated via AODB)',
@@ -143,7 +143,7 @@ export class FlightsController {
   }
 
   @Post(':id/alerts/acknowledge')
-  @Roles(UserRole.OCC_CONTROLLER)
+  // @Roles(UserRole.OCC_CONTROLLER)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Acknowledge flight alert',

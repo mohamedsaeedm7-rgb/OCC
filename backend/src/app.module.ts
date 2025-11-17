@@ -8,18 +8,18 @@ import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { join } from 'path';
 
 // Core modules
-import { PrismaModule } from './common/prisma/prisma.module';
-import { AuthModule } from './modules/auth/auth.module';
-import { FlightsModule } from './modules/flights/flights.module';
-import { CrewModule } from './modules/crew/crew.module';
-import { PairingsModule } from './modules/pairings/pairings.module';
-import { RosterModule } from './modules/roster/roster.module';
-import { LegalityModule } from './modules/legality/legality.module';
-import { DisruptionsModule } from './modules/disruptions/disruptions.module';
-import { NotificationsModule } from './modules/notifications/notifications.module';
-import { IntegrationsModule } from './modules/integrations/integrations.module';
-import { AnalyticsModule } from './modules/analytics/analytics.module';
-import { WebsocketModule } from './modules/websocket/websocket.module';
+// import { PrismaModule } from './common/prisma/prisma.module';
+// import { AuthModule } from './modules/auth/auth.module';
+// import { FlightsModule } from './modules/flights/flights.module';
+// import { CrewModule } from './modules/crew/crew.module';
+// import { PairingsModule } from './modules/pairings/pairings.module';
+// import { RosterModule } from './modules/roster/roster.module';
+// import { LegalityModule } from './modules/legality/legality.module';
+// import { DisruptionsModule } from './modules/disruptions/disruptions.module';
+// import { NotificationsModule } from './modules/notifications/notifications.module';
+// import { IntegrationsModule } from './modules/integrations/integrations.module';
+// import { AnalyticsModule } from './modules/analytics/analytics.module';
+// import { WebsocketModule } from './modules/websocket/websocket.module';
 
 // Configuration
 import configuration from './config/configuration';
@@ -59,28 +59,28 @@ import { validationSchema } from './config/validation.schema';
     // Scheduler
     ScheduleModule.forRoot(),
 
-    // GraphQL (Optional)
-    GraphQLModule.forRoot<ApolloDriverConfig>({
-      driver: ApolloDriver,
-      autoSchemaFile: join(process.cwd(), 'src/schema.gql'),
-      sortSchema: true,
-      playground: process.env.NODE_ENV !== 'production',
-      context: ({ req, res }) => ({ req, res }),
-    }),
+    // GraphQL (Optional) - Commented out until modules with resolvers are added
+    // GraphQLModule.forRoot<ApolloDriverConfig>({
+    //   driver: ApolloDriver,
+    //   autoSchemaFile: join(process.cwd(), 'src/schema.gql'),
+    //   sortSchema: true,
+    //   playground: process.env.NODE_ENV !== 'production',
+    //   context: ({ req, res }) => ({ req, res }),
+    // }),
 
     // Core modules
-    PrismaModule,
-    AuthModule,
-    FlightsModule,
-    CrewModule,
-    PairingsModule,
-    RosterModule,
-    LegalityModule,
-    DisruptionsModule,
-    NotificationsModule,
-    IntegrationsModule,
-    AnalyticsModule,
-    WebsocketModule,
+    // PrismaModule, // Commented out until Prisma schema is set up
+    // AuthModule,
+    // FlightsModule, // Commented out (depends on PrismaModule)
+    // CrewModule,
+    // PairingsModule,
+    // RosterModule,
+    // LegalityModule,
+    // DisruptionsModule,
+    // NotificationsModule,
+    // IntegrationsModule,
+    // AnalyticsModule,
+    // WebsocketModule,
   ],
 })
 export class AppModule {}
