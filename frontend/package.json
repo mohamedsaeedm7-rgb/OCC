@@ -41,7 +41,10 @@
     "socket.io-client": "^4.6.0",
     "tailwind-merge": "^2.1.0",
     "tailwindcss-animate": "^1.0.7",
-    "visx": "^3.10.2",
+    "@visx/scale": "^3.5.0",
+    "@visx/axis": "^3.5.0",
+    "@visx/grid": "^3.5.0",
+    "@visx/shape": "^3.5.0",
     "zod": "^3.22.4",
     "zustand": "^4.4.7"
   },
