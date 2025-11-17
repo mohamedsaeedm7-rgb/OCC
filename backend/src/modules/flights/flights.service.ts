@@ -98,14 +98,15 @@ export class FlightsService {
         origin: true,
         destination: true,
         aircraft: true,
-        incidents: {
-          where: { status: { in: ['OPEN', 'IN_PROGRESS'] } },
-          orderBy: { created_at: 'desc' },
-        },
-        flight_tracking: {
-          orderBy: { timestamp: 'desc' },
-          take: 50,
-        },
+        // TODO: Uncomment when tables exist in Prisma schema
+        // incidents: {
+        //   where: { status: { in: ['OPEN', 'IN_PROGRESS'] } },
+        //   orderBy: { created_at: 'desc' },
+        // },
+        // flight_tracking: {
+        //   orderBy: { timestamp: 'desc' },
+        //   take: 50,
+        // },
       },
     });
 
@@ -125,37 +126,39 @@ export class FlightsService {
     // Combine multiple event sources into timeline
     const timeline = [];
 
+    // TODO: Uncomment when audit_logs table exists in Prisma schema
     // Status changes from audit logs
-    const auditLogs = await this.prisma.audit_logs.findMany({
-      where: {
-        resource_type: 'flight',
-        resource_id: id,
-      },
-      orderBy: { created_at: 'asc' },
-    });
+    // const auditLogs = await this.prisma.audit_logs.findMany({
+    //   where: {
+    //     resource_type: 'flight',
+    //     resource_id: id,
+    //   },
+    //   orderBy: { created_at: 'asc' },
+    // });
 
-    timeline.push(
-      ...auditLogs.map((log) => ({
-        type: 'STATUS_CHANGE',
-        timestamp: log.created_at,
-        action: log.action,
-        changes: log.changes,
-        user: log.user_email,
-      })),
-    );
+    // timeline.push(
+    //   ...auditLogs.map((log) => ({
+    //     type: 'STATUS_CHANGE',
+    //     timestamp: log.created_at,
+    //     action: log.action,
+    //     changes: log.changes,
+    //     user: log.user_email,
+    //   })),
+    // );
 
+    // TODO: Uncomment when incidents table exists in Prisma schema
     // Incidents
-    if (flight.incidents) {
-      timeline.push(
-        ...flight.incidents.map((incident) => ({
-          type: 'INCIDENT',
-          timestamp: incident.created_at,
-          severity: incident.severity,
-          title: incident.title,
-          status: incident.status,
-        })),
-      );
-    }
+    // if (flight.incidents) {
+    //   timeline.push(
+    //     ...flight.incidents.map((incident) => ({
+    //       type: 'INCIDENT',
+    //       timestamp: incident.created_at,
+    //       severity: incident.severity,
+    //       title: incident.title,
+    //       status: incident.status,
+    //     })),
+    //   );
+    // }
 
     // Sort by timestamp
     timeline.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
@@ -169,18 +172,22 @@ export class FlightsService {
 
   /**
    * Get tracking data (real-time position)
+   * TODO: Implement when flight_tracking table exists in Prisma schema
    */
   async getTrackingData(id: string) {
-    const tracking = await this.prisma.flight_tracking.findMany({
-      where: { flight_id: id },
-      orderBy: { timestamp: 'desc' },
-      take: 100,
-    });
+    // TODO: Uncomment when flight_tracking table exists
+    // const tracking = await this.prisma.flight_tracking.findMany({
+    //   where: { flight_id: id },
+    //   orderBy: { timestamp: 'desc' },
+    //   take: 100,
+    // });
+
+    const tracking = []; // Stub for now
 
     return {
       flight_id: id,
       tracking,
-      last_update: tracking[0]?.timestamp,
+      last_update: null, // tracking[0]?.timestamp,
     };
   }
 
@@ -267,20 +274,21 @@ export class FlightsService {
       },
     });
 
+    // TODO: Uncomment when incidents table exists in Prisma schema
     // Create incident if delay > 30 minutes
-    if (delayMinutes > 30) {
-      await this.prisma.incidents.create({
-        data: {
-          incident_ref: `INC-${Date.now()}`,
-          flight_id: id,
-          type: 'DELAY',
-          severity: delayMinutes > 120 ? 'HIGH' : 'MEDIUM',
-          title: `Flight ${flight.flight_no} delayed ${delayMinutes} minutes`,
-          description: notes,
-          status: 'OPEN',
-        },
-      });
-    }
+    // if (delayMinutes > 30) {
+    //   await this.prisma.incidents.create({
+    //     data: {
+    //       incident_ref: `INC-${Date.now()}`,
+    //       flight_id: id,
+    //       type: 'DELAY',
+    //       severity: delayMinutes > 120 ? 'HIGH' : 'MEDIUM',
+    //       title: `Flight ${flight.flight_no} delayed ${delayMinutes} minutes`,
+    //       description: notes,
+    //       status: 'OPEN',
+    //     },
+    //   });
+    // }
 
     this.logger.log(
       `Flight ${flight.flight_no} delayed ${delayMinutes} minutes`,
@@ -301,18 +309,19 @@ export class FlightsService {
       },
     });
 
+    // TODO: Uncomment when incidents table exists in Prisma schema
     // Create critical incident
-    await this.prisma.incidents.create({
-      data: {
-        incident_ref: `INC-${Date.now()}`,
-        flight_id: id,
-        type: 'CANCELLATION',
-        severity: 'CRITICAL',
-        title: `Flight ${flight.flight_no} cancelled`,
-        description: `${reason}. ${notes || ''}`,
-        status: 'OPEN',
-      },
-    });
+    // await this.prisma.incidents.create({
+    //   data: {
+    //     incident_ref: `INC-${Date.now()}`,
+    //     flight_id: id,
+    //     type: 'CANCELLATION',
+    //     severity: 'CRITICAL',
+    //     title: `Flight ${flight.flight_no} cancelled`,
+    //     description: `${reason}. ${notes || ''}`,
+    //     status: 'OPEN',
+    //   },
+    // });
 
     this.logger.warn(`Flight ${flight.flight_no} CANCELLED`);
 

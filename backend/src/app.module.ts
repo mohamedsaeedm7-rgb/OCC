@@ -9,17 +9,18 @@ import { join } from 'path';
 
 // Core modules
 import { PrismaModule } from './common/prisma/prisma.module';
-import { AuthModule } from './modules/auth/auth.module';
 import { FlightsModule } from './modules/flights/flights.module';
-import { CrewModule } from './modules/crew/crew.module';
-import { PairingsModule } from './modules/pairings/pairings.module';
-import { RosterModule } from './modules/roster/roster.module';
-import { LegalityModule } from './modules/legality/legality.module';
-import { DisruptionsModule } from './modules/disruptions/disruptions.module';
-import { NotificationsModule } from './modules/notifications/notifications.module';
-import { IntegrationsModule } from './modules/integrations/integrations.module';
-import { AnalyticsModule } from './modules/analytics/analytics.module';
-import { WebsocketModule } from './modules/websocket/websocket.module';
+// TODO: Implement remaining modules
+// import { AuthModule } from './modules/auth/auth.module';
+// import { CrewModule } from './modules/crew/crew.module';
+// import { PairingsModule } from './modules/pairings/pairings.module';
+// import { RosterModule } from './modules/roster/roster.module';
+// import { LegalityModule } from './modules/legality/legality.module';
+// import { DisruptionsModule } from './modules/disruptions/disruptions.module';
+// import { NotificationsModule } from './modules/notifications/notifications.module';
+// import { IntegrationsModule } from './modules/integrations/integrations.module';
+// import { AnalyticsModule } from './modules/analytics/analytics.module';
+// import { WebsocketModule } from './modules/websocket/websocket.module';
 
 // Configuration
 import configuration from './config/configuration';
@@ -70,17 +71,18 @@ import { validationSchema } from './config/validation.schema';
 
     // Core modules
     PrismaModule,
-    AuthModule,
     FlightsModule,
-    CrewModule,
-    PairingsModule,
-    RosterModule,
-    LegalityModule,
-    DisruptionsModule,
-    NotificationsModule,
-    IntegrationsModule,
-    AnalyticsModule,
-    WebsocketModule,
+    // TODO: Add remaining modules as they are implemented
+    // AuthModule,
+    // CrewModule,
+    // PairingsModule,
+    // RosterModule,
+    // LegalityModule,
+    // DisruptionsModule,
+    // NotificationsModule,
+    // IntegrationsModule,
+    // AnalyticsModule,
+    // WebsocketModule,
   ],
 })
 export class AppModule {}
